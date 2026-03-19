@@ -5,8 +5,8 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.darkhax.bookshelf.Constants;
 import net.darkhax.gamestages.GameStageHelper;
+import net.darkhax.gamestages.GameStages;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -16,26 +16,26 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.RegisterEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.stream.Collectors;
 
 public class GameStageCommands {
     
-    public static void initializeCommands () {
+    public static void initializeCommands (IEventBus modBus) {
         
-        MinecraftForge.EVENT_BUS.addListener(GameStageCommands::registerCommands);
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(GameStageCommands::registerArgs);
+        NeoForge.EVENT_BUS.addListener(GameStageCommands::registerCommands);
+        modBus.addListener(GameStageCommands::registerArgs);
     }
 
     private static void registerArgs(RegisterEvent event) {
 
         if (event.getRegistryKey().equals(Registries.COMMAND_ARGUMENT_TYPE)) {
 
-            event.register(Registries.COMMAND_ARGUMENT_TYPE, new ResourceLocation(Constants.MOD_ID, "stages"), () -> ArgumentTypeInfos.registerByClass(StageArgumentType.class, StageArgumentType.SERIALIZERS));
+            event.register(Registries.COMMAND_ARGUMENT_TYPE, ResourceLocation.fromNamespaceAndPath(GameStages.MOD_ID, "stages"), () -> ArgumentTypeInfos.registerByClass(StageArgumentType.class, StageArgumentType.SERIALIZERS));
         }
     }
 

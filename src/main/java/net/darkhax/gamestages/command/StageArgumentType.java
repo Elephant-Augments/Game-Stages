@@ -8,7 +8,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.darkhax.bookshelf.api.data.bytebuf.BookshelfByteBufs;
 import net.darkhax.gamestages.GameStageHelper;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -114,13 +113,20 @@ public class StageArgumentType implements ArgumentType<String> {
         @Override
         public void serializeToNetwork(StageArgumentType.Template template, FriendlyByteBuf buffer) {
 
-            BookshelfByteBufs.STRING.writeSet(buffer, template.knownStages);
+            buffer.writeVarInt(template.knownStages.size());
+            for (String stage : template.knownStages) {
+                buffer.writeUtf(stage);
+            }
         }
 
         @Override
         public StageArgumentType.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
 
-            final Set<String> readStages = BookshelfByteBufs.STRING.readSet(buffer);
+            final int size = buffer.readVarInt();
+            final Set<String> readStages = new HashSet<>();
+            for (int i = 0; i < size; i++) {
+                readStages.add(buffer.readUtf());
+            }
             return new StageArgumentType.Template(readStages);
         }
 
