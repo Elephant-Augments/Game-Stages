@@ -3,8 +3,8 @@ package net.darkhax.gamestages.event;
 import net.darkhax.gamestages.data.IStageData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * This class holds all the various game stage events. The main class itself should not be
@@ -44,8 +44,7 @@ public class GameStageEvent extends PlayerEvent {
      * {@link net.darkhax.gamestages.GameStageHelper#addStage(ServerPlayer, String)}.
      * Canceling this event will prevent the stage from being added.
      */
-    @Cancelable
-    public static class Add extends GameStageEvent {
+    public static class Add extends GameStageEvent implements ICancellableEvent {
         
         public Add(Player player, String stageName) {
             
@@ -71,8 +70,7 @@ public class GameStageEvent extends PlayerEvent {
      * {@link net.darkhax.gamestages.GameStageHelper#removeStage(ServerPlayer, String)}.
      * Canceling this event will prevent it from being added.
      */
-    @Cancelable
-    public static class Remove extends GameStageEvent {
+    public static class Remove extends GameStageEvent implements ICancellableEvent {
         
         public Remove(Player player, String stageName) {
             

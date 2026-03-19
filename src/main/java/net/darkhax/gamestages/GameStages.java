@@ -6,14 +6,15 @@ import net.darkhax.gamestages.data.IStageData;
 import net.darkhax.gamestages.packet.GameStagesPacketHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,18 +25,19 @@ public class GameStages {
     public static final Logger LOG = LogManager.getLogger("Game Stages");
     public static final GameStagesPacketHandler NETWORK = new GameStagesPacketHandler();
     
-    public GameStages() {
+    public GameStages(IEventBus modBus, ModContainer container) {
 
         GameStageSaveHandler.reloadFakePlayers();
         GameStageSaveHandler.reloadKnownStages();
-        GameStageCommands.initializeCommands();
+        GameStageCommands.initializeCommands(modBus);
+        GameStagesPacketHandler.register(modBus);
         
         if (FMLEnvironment.dist.isClient()) {
             
-            MinecraftForge.EVENT_BUS.addListener(this::onF3Text);
+            NeoForge.EVENT_BUS.addListener(this::onF3Text);
         }
         
-        MinecraftForge.EVENT_BUS.addListener(this::registerReloadListeners);
+        NeoForge.EVENT_BUS.addListener(this::registerReloadListeners);
     }
     
     private void registerReloadListeners(AddReloadListenerEvent event) {

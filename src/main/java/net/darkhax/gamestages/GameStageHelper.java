@@ -6,8 +6,8 @@ import net.darkhax.gamestages.event.GameStageEvent;
 import net.darkhax.gamestages.packet.MessageStages;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.util.thread.EffectiveSide;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -80,7 +80,7 @@ public class GameStageHelper {
         if (data != null) {
             
             final GameStageEvent.Check event = new GameStageEvent.Check(player, stage, data.hasStage(stage));
-            MinecraftForge.EVENT_BUS.post(event);
+            NeoForge.EVENT_BUS.post(event);
             return event.hasStage();
         }
         
@@ -197,7 +197,9 @@ public class GameStageHelper {
 
         for (String stage : stages) {
 
-            if (!MinecraftForge.EVENT_BUS.post(new GameStageEvent.Add(player, stage))) {
+            final GameStageEvent.Add addEvent = new GameStageEvent.Add(player, stage);
+            NeoForge.EVENT_BUS.post(addEvent);
+            if (!addEvent.isCanceled()) {
 
                 final IStageData data = getPlayerData(player);
 
@@ -205,7 +207,7 @@ public class GameStageHelper {
 
                     data.addStage(stage);
                     syncPlayer(player);
-                    MinecraftForge.EVENT_BUS.post(new GameStageEvent.Added(player, stage));
+                    NeoForge.EVENT_BUS.post(new GameStageEvent.Added(player, stage));
                 }
             }
         }
@@ -221,7 +223,9 @@ public class GameStageHelper {
 
         for (String stage : stages) {
 
-            if (!MinecraftForge.EVENT_BUS.post(new GameStageEvent.Remove(player, stage))) {
+            final GameStageEvent.Remove removeEvent = new GameStageEvent.Remove(player, stage);
+            NeoForge.EVENT_BUS.post(removeEvent);
+            if (!removeEvent.isCanceled()) {
 
                 final IStageData data = getPlayerData(player);
 
@@ -229,7 +233,7 @@ public class GameStageHelper {
 
                     data.removeStage(stage);
                     syncPlayer(player);
-                    MinecraftForge.EVENT_BUS.post(new GameStageEvent.Removed(player, stage));
+                    NeoForge.EVENT_BUS.post(new GameStageEvent.Removed(player, stage));
                 }
             }
         }
@@ -250,7 +254,7 @@ public class GameStageHelper {
             final int stageCount = stageInfo.getStages().size();
             stageInfo.clear();
             syncPlayer(player);
-            MinecraftForge.EVENT_BUS.post(new GameStageEvent.Cleared(player, stageInfo));
+            NeoForge.EVENT_BUS.post(new GameStageEvent.Cleared(player, stageInfo));
             return stageCount;
         }
         
