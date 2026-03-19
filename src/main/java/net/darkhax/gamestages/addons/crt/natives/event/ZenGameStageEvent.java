@@ -4,10 +4,8 @@ import javax.annotation.Nonnull;
 
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import com.blamejared.crafttweaker.api.event.ZenEvent;
-import com.blamejared.crafttweaker.api.event.bus.ForgeEventBusWire;
+import com.blamejared.crafttweaker.api.event.bus.NeoForgeEventBusWire;
 import com.blamejared.crafttweaker.api.event.bus.IEventBus;
-import com.blamejared.crafttweaker.natives.event.item.ExpandItemTooltipEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import org.openzen.zencode.java.ZenCodeType;
 
 import com.blamejared.crafttweaker_annotations.annotations.NativeTypeRegistration;
@@ -32,7 +30,7 @@ public class ZenGameStageEvent {
     public static class Added {
 
         @ZenEvent.Bus
-        public static final IEventBus<GameStageEvent.Added> BUS = IEventBus.direct(GameStageEvent.Added.class, ForgeEventBusWire.of());
+        public static final IEventBus<GameStageEvent.Added> BUS = IEventBus.direct(GameStageEvent.Added.class, NeoForgeEventBusWire.of());
     }
     
     @ZenRegister
@@ -41,7 +39,7 @@ public class ZenGameStageEvent {
     public static class Removed {
 
         @ZenEvent.Bus
-        public static final IEventBus<GameStageEvent.Removed> BUS = IEventBus.direct(GameStageEvent.Removed.class, ForgeEventBusWire.of());
+        public static final IEventBus<GameStageEvent.Removed> BUS = IEventBus.direct(GameStageEvent.Removed.class, NeoForgeEventBusWire.of());
     }
     
     @ZenRegister
@@ -50,6 +48,6 @@ public class ZenGameStageEvent {
     public static class Cleared {
 
         @ZenEvent.Bus
-        public static final IEventBus<GameStageEvent.Cleared> BUS = IEventBus.direct(GameStageEvent.Cleared.class, ForgeEventBusWire.of());
+        public static final IEventBus<GameStageEvent.Cleared> BUS = IEventBus.direct(GameStageEvent.Cleared.class, NeoForgeEventBusWire.of());
     }
 }

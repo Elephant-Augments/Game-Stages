@@ -3,7 +3,6 @@ package net.darkhax.gamestages.addons.crt;
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.living.LivingEvent;
 import org.openzen.zencode.java.ZenCodeType;
 
 import net.darkhax.gamestages.GameStageHelper;

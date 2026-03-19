@@ -14,10 +14,11 @@ import javax.annotation.Nullable;
 import com.blamejared.crafttweaker.api.annotation.ZenRegister;
 import com.blamejared.crafttweaker.api.entity.CTEntityIngredient;
 import com.blamejared.crafttweaker.api.ingredient.IIngredient;
-import com.blamejared.crafttweaker.api.item.MCItemStack;
 import com.blamejared.crafttweaker.impl.event.ZenEventManager;
 import net.darkhax.gamestages.addons.crt.util.DimensionCondition;
 import net.darkhax.gamestages.addons.crt.util.FishingHook;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,13 +30,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraftforge.event.brewing.PlayerBrewedPotionEvent;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.event.entity.player.ItemFishedEvent;
-import net.minecraftforge.event.entity.player.TradeWithVillagerEvent;
+import net.neoforged.neoforge.event.brewing.PlayerBrewedPotionEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import org.openzen.zencode.java.ZenCodeType;
 
 import com.blamejared.crafttweaker.api.item.IItemStack;
@@ -44,10 +44,10 @@ import net.darkhax.gamestages.GameStageHelper;
 import net.darkhax.gamestages.addons.crt.util.FishingCondition;
 import net.darkhax.gamestages.addons.crt.util.DimensionHook;
 import net.darkhax.gamestages.data.IStageData;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.AdvancementEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerXpEvent.LevelChange;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent.LevelChange;
 
 @ZenRegister
 @ZenCodeType.Name("mods.gamestages.StageHelper")
@@ -340,27 +340,20 @@ public class StageHelper {
     }
 
     @ZenCodeType.Method
-    public static void grantStageWhenBrewing(MobEffect effect, String... stages) {
+    public static void grantStageWhenBrewing(Holder<MobEffect> effect, String... stages) {
 
         grantStageWhenBrewing(effect, null, stages);
     }
 
     @ZenCodeType.Method
-    public static void grantStageWhenBrewing(MobEffect effect, @Nullable BiConsumer<Player, IItemStack> hook, String... stages) {
+    public static void grantStageWhenBrewing(Holder<MobEffect> effect, @Nullable BiConsumer<Player, IItemStack> hook, String... stages) {
 
-        grantStageWhenBrewing((player, brewed) -> hasEffect(effect, PotionUtils.getMobEffects(brewed.getInternal())), hook, stages);
-    }
-
-    @ZenCodeType.Method
-    public static void grantStageWhenBrewing(Potion potion, String... stages) {
-
-        grantStageWhenBrewing(potion, null, stages);
-    }
-
-    @ZenCodeType.Method
-    public static void grantStageWhenBrewing(Potion potion, @Nullable BiConsumer<Player, IItemStack> hook, String... stages) {
-
-        grantStageWhenBrewing((player, brewed) -> PotionUtils.getPotion(brewed.getInternal()) == potion, hook, stages);
+        grantStageWhenBrewing((player, brewed) -> {
+            PotionContents contents = brewed.getInternal().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            List<MobEffectInstance> effects = new java.util.ArrayList<>();
+            contents.getAllEffects().forEach(effects::add);
+            return hasEffect(effect, effects);
+        }, hook, stages);
     }
 
     @ZenCodeType.Method
@@ -448,15 +441,15 @@ public class StageHelper {
     @ZenCodeType.Method
     public static void grantStageWhenPickedUp(BiPredicate<Player, IItemStack> predicate, @Nullable BiConsumer<Player, ItemEntity> hook, String... stages) {
 
-        ZenEventManager.EVENTS.register(PlayerEvent.ItemPickupEvent.class, event -> {
+        ZenEventManager.EVENTS.register(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre.class, event -> {
 
-            final IItemStack output = IItemStack.of(event.getStack());
+            final IItemStack output = IItemStack.of(event.getItemEntity().getItem());
 
-            if (event.getEntity() instanceof ServerPlayer player && predicate.test(player, output)) {
+            if (event.getPlayer() instanceof ServerPlayer player && predicate.test(player, output)) {
 
                 if (grantStages(player, stages) && hook != null) {
 
-                    hook.accept(player, event.getOriginalEntity());
+                    hook.accept(player, event.getItemEntity());
                 }
             }
         });
@@ -580,11 +573,11 @@ public class StageHelper {
         return false;
     }
 
-    private static boolean hasEffect(MobEffect effect, List<MobEffectInstance> toTest) {
+    private static boolean hasEffect(Holder<MobEffect> effect, List<MobEffectInstance> toTest) {
 
         for (MobEffectInstance effectToTest : toTest) {
 
-            if (effectToTest.getEffect() == effect) {
+            if (effectToTest.getEffect().equals(effect)) {
 
                 return true;
             }
