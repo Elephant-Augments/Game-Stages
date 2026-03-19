@@ -22,3 +22,6 @@ eclipse
 run
 runs
 .DS_Store
+
+# vscode
+.vscode
