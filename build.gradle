@@ -1,33 +1,76 @@
-apply plugin: 'java'
-apply plugin: 'eclipse'
-apply from: 'gradle/property_helper.gradle'
-apply from: 'gradle/property_loader.gradle'
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.140'
+    id 'maven-publish'
+}
 
-// Load mod related properties
-ext.modName = getRequiredString('mod_name')
-ext.modAuthor = getRequiredString('mod_author')
-ext.modId = getRequiredString('mod_id')
-ext.modCredits = getDefaultString('mod_credits', ext.modAuthor)
-ext.modDescription = getOptionalString('mod_description')
-ext.modChangelog = getOptionalString('mod_changelog')
-ext.modHomepage = getOptionalString('mod_homepage')
-ext.modSource = getOptionalString('mod_source')
-ext.modIssues = getOptionalString('mod_issues')
+group = project.property('group')
+version = project.property('version')
 
-// Load Minecraft specific properties
-ext.mcVersion = getRequiredString('minecraft_version')
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+    withJavadocJar()
+}
 
-// Load build-time modules
-apply from: 'gradle/build_number.gradle'
-apply from: 'gradle/git_changelog.gradle'
-apply from: 'gradle/patreon.gradle'
-apply from: 'gradle/java.gradle'
-apply from: 'gradle/forge.gradle'
-apply from: 'gradle/dependencies.gradle'
-apply from: 'gradle/minify_jsons.gradle'
+javadoc {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
 
-// Load publishing modules
-apply from: 'gradle/maven.gradle'
-apply from: 'gradle/signing.gradle'
-apply from: 'gradle/curseforge.gradle'
-apply from: 'gradle/version_checker.gradle'
+archivesBaseName = "${project.property('mod_name')}-NeoForge-${project.property('minecraft_version')}"
+
+neoForge {
+    version = project.property('neoforge_version')
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        gamestages {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    maven {
+        name 'Jared Maven'
+        url 'https://maven.blamejared.com'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    // CraftTweaker for NeoForge 1.21.1
+    compileOnly "com.blamejared.crafttweaker:CraftTweaker-neoforge-${project.property('minecraft_version')}:${project.property('crafttweaker_version')}"
+}
+
+jar {
+    manifest {
+        attributes([
+            'Timestamp': System.currentTimeMillis(),
+            'Specification-Title': project.property('mod_name'),
+            'Specification-Vendor': project.property('mod_author'),
+            'Specification-Version': project.version,
+            'Implementation-Title': project.property('mod_name'),
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': project.property('mod_author'),
+            'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+            'Built-On-Java': "${System.getProperty('java.vm.version')} (${System.getProperty('java.vm.vendor')})"
+        ])
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

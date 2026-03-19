@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+issueTrackerURL="https://github.com/Darkhax-Minecraft/Game-Stages"
+license="LGPL v2.1"
+
+[[mods]]
+modId="gamestages"
+version="${file.jarVersion}"
+displayName="GameStages"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/game-stages"
+authors="Darkhax"
+description='''
+A framework for creating custom progression systems.
+'''
+
+[[dependencies.gamestages]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.gamestages]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"
